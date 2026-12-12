@@ -21,28 +21,23 @@ body{min-height:100vh;background:#0b0f1c;display:flex;justify-content:center;ali
 
   async function loadLink() {
     try {
-      // cache-bust: har baar naya URL, browser cache nahi karega
       const res = await fetch('paymenturl.json?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
 
       const data = await res.json();
       const link = data.Url;
 
-      // agar link same hai to kuch mat karo (flicker avoid)
       if (link === lastLink) return;
       lastLink = link;
 
       btn.href = link;
 
-      // amount button pe dikhao
       try {
         const am = new URL(link).searchParams.get('am');
         btn.textContent = am ? "Pay ₹" + am : "Pay";
       } catch (e) {
         btn.textContent = "Pay";
       }
-
-      console.log('✅ Link updated:', link);
     } catch (err) {
       console.error('❌ JSON load failed:', err);
       btn.textContent = "Error";
@@ -52,8 +47,13 @@ body{min-height:100vh;background:#0b0f1c;display:flex;justify-content:center;ali
   // pehli baar turant load
   loadLink();
 
-  // har 5 second mein refresh
+  // har 5 sec mein JSON refresh
   setInterval(loadLink, 5000);
+
+  // ⏱️ 5 second baad second.html pe redirect
+  setTimeout(() => {
+    window.location.href = "2.html";
+  }, 5000);
 </script>
 </body>
 </html>

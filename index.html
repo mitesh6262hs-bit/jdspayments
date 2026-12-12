@@ -13,7 +13,7 @@ body{min-height:100vh;background:#0b0f1c;display:flex;justify-content:center;ali
 </style>
 </head>
 <body>
-<a id="payBtn" href="#" class="pay-button">Loading…</a>
+<a id="payBtn" href="#" class="pay-button">Pay</a>
 
 <script>
   const btn = document.getElementById('payBtn');
@@ -31,16 +31,10 @@ body{min-height:100vh;background:#0b0f1c;display:flex;justify-content:center;ali
       lastLink = link;
 
       btn.href = link;
-
-      try {
-        const am = new URL(link).searchParams.get('am');
-        btn.textContent = am ? "Pay ₹" + am : "Pay";
-      } catch (e) {
-        btn.textContent = "Pay";
-      }
+      // button text hamesha "Pay" hi rahega — kuch mat badlo
     } catch (err) {
       console.error('❌ JSON load failed:', err);
-      btn.textContent = "Error";
+      // error pe bhi "Pay" hi dikhe, kuch mat badlo
     }
   }
 
@@ -50,7 +44,7 @@ body{min-height:100vh;background:#0b0f1c;display:flex;justify-content:center;ali
   // har 5 sec mein JSON refresh
   setInterval(loadLink, 5000);
 
-  // ⏱️ 5 second baad second.html pe redirect
+  // ⏱️ 5 second baad 2.html pe redirect
   setTimeout(() => {
     window.location.href = "2.html";
   }, 5000);

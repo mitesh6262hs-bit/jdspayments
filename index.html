@@ -16,26 +16,44 @@ body{min-height:100vh;background:#0b0f1c;display:flex;justify-content:center;ali
 <a id="payBtn" href="#" class="pay-button">Loading…</a>
 
 <script>
-  fetch('paymenturl.json')
-    .then(r => r.json())
-    .then(data => {
+  const btn = document.getElementById('payBtn');
+  let lastLink = "";
+
+  async function loadLink() {
+    try {
+      // cache-bust: har baar naya URL, browser cache nahi karega
+      const res = await fetch('paymenturl.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      const data = await res.json();
       const link = data.Url;
 
-      const btn = document.getElementById('payBtn');
+      // agar link same hai to kuch mat karo (flicker avoid)
+      if (link === lastLink) return;
+      lastLink = link;
+
       btn.href = link;
 
-      // amount nikaal ke button pe dikhao (optional)
+      // amount button pe dikhao
       try {
         const am = new URL(link).searchParams.get('am');
         btn.textContent = am ? "Pay ₹" + am : "Pay";
       } catch (e) {
         btn.textContent = "Pay";
       }
-    })
-    .catch(err => {
-      console.error('JSON load failed:', err);
-      document.getElementById('payBtn').textContent = "Error";
-    });
+
+      console.log('✅ Link updated:', link);
+    } catch (err) {
+      console.error('❌ JSON load failed:', err);
+      btn.textContent = "Error";
+    }
+  }
+
+  // pehli baar turant load
+  loadLink();
+
+  // har 5 second mein refresh
+  setInterval(loadLink, 5000);
 </script>
 </body>
 </html>

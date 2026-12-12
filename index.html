@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>Pay</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:#0b0f1c;display:flex;justify-content:center;align-items:center;padding:20px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.pay-button{display:block;padding:26px 80px;background:linear-gradient(135deg,#00b4d8 0%,#0077b6 100%);border-radius:60px;color:#fff;font-size:1.6rem;font-weight:700;letter-spacing:1px;text-decoration:none;text-align:center;text-transform:uppercase;box-shadow:0 20px 30px -12px rgba(0,119,182,.6);transition:all .2s ease;-webkit-tap-highlight-color:transparent}
+.pay-button:active{transform:scale(.96)}
+.pay-button:focus-visible{outline:3px solid rgba(255,255,255,.5);outline-offset:3px}
+</style>
+</head>
+<body>
+<a id="payBtn" href="#" class="pay-button">Loading…</a>
+
+<script>
+  fetch('paymenturl.json')
+    .then(r => r.json())
+    .then(data => {
+      const link = data.Url;
+
+      const btn = document.getElementById('payBtn');
+      btn.href = link;
+
+      // amount nikaal ke button pe dikhao (optional)
+      try {
+        const am = new URL(link).searchParams.get('am');
+        btn.textContent = am ? "Pay ₹" + am : "Pay";
+      } catch (e) {
+        btn.textContent = "Pay";
+      }
+    })
+    .catch(err => {
+      console.error('JSON load failed:', err);
+      document.getElementById('payBtn').textContent = "Error";
+    });
+</script>
+</body>
+</html>
